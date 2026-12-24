@@ -56,6 +56,10 @@ small{display:block;color:#7292a3;font-size:10px;letter-spacing:.08em}
   let gameHtml=await new Response(stream).text();
   if(!gameHtml.includes("AIRLOCK 09")||!gameHtml.includes("function makeOperatorFallback()")||!gameHtml.includes("buildOperatorFallback();")||!gameHtml.includes("</html>"))throw new Error("Campaign package failed final validation.");
   gameHtml=gameHtml.replaceAll("buildOperatorFallback();","makeOperatorFallback();");
+  const badOptic="const optic=cyl(.045,.045,.2,black,0,.21,-.2,rifleProxy,12);";
+  const goodOptic="const optic=cyl(.045,.045,.2,rubber,0,.21,-.2,rifleProxy,12);";
+  if(!gameHtml.includes(badOptic))throw new Error("The known M4 optic material reference was not found; campaign patch aborted.");
+  gameHtml=gameHtml.replace(badOptic,goodOptic);
   const mobileDevice=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   gameHtml=gameHtml.replace("renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));","renderer.setPixelRatio(Math.min(devicePixelRatio,"+(mobileDevice?"1.15":"1.65")+"));");
   gameHtml=gameHtml.replace("renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;","renderer.shadowMap.enabled="+(!mobileDevice)+";renderer.shadowMap.type=THREE.PCFSoftShadowMap;");
