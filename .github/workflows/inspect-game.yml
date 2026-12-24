@@ -1,0 +1,54 @@
+name: Inspect LAST HUMAN boot
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bundle/v6-part-*.txt'
+      - '.github/workflows/inspect-game.yml'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and inspect bundled game
+        shell: bash
+        run: |
+          python - <<'PY'
+          import base64, gzip, glob, re
+          paths = sorted(glob.glob("bundle/v6-part-*.txt"))
+          encoded = "".join(open(p, encoding="utf-8").read().strip() for p in paths)
+          raw = gzip.decompress(base64.b64decode(encoded))
+          html = raw.decode("utf-8")
+          print("GAME_HTML_BYTES", len(raw))
+          print("PARTS", len(paths))
+          markers = [
+            "INITIALIZING ECHO-01 COMBAT SIMULATION",
+            "function init(",
+            "async function init(",
+            "function makeOperatorFallback(",
+            "function buildOperatorFallback(",
+            "asset-status",
+            "loading.classList",
+            "loading.style",
+            "Promise.all(",
+            "GLTFLoader",
+            "loadAsync(",
+            "new THREE.WebGLRenderer",
+          ]
+          for marker in markers:
+            print("\\n===== MARKER:", marker, "COUNT:", html.count(marker), "=====")
+            start = 0
+            count = 0
+            while count < 4:
+              pos = html.find(marker, start)
+              if pos < 0: break
+              print(html[max(0,pos-500):min(len(html),pos+1100)])
+              start = pos + len(marker)
+              count += 1
+          scripts = re.findall(r"<script[^>]*>([\\s\\S]*?)</script>", html, re.I)
+          open("/tmp/game.js","w",encoding="utf-8").write("\\n".join(scripts))
+          print("\\nSCRIPT_BLOCKS", len(scripts))
+          PY
+          node --check /tmp/game.js
