@@ -32,53 +32,55 @@ small{display:block;color:#7292a3;font-size:10px;letter-spacing:.08em}
 <script>
 (async()=>{
  const count=13,expectedLength=37784,expectedHash=3405837267;
- const status=document.getElementById("status");
- const detail=document.getElementById("detail");
- const fill=document.getElementById("fill");
- const errorBox=document.getElementById("error");
- const retry=document.getElementById("retry");
+ const status=document.getElementById("status"),detail=document.getElementById("detail");
+ const fill=document.getElementById("fill"),errorBox=document.getElementById("error"),retry=document.getElementById("retry");
  retry.addEventListener("click",()=>location.reload());
- const fail=message=>{
-   console.error("LAST HUMAN boot error:",message);
-   status.textContent="MISSION BOOT FAILED";
-   detail.textContent="The campaign could not finish loading.";
-   errorBox.textContent=String(message);
-   errorBox.style.display="block";
-   retry.style.display="inline-block";
- };
+ const fail=message=>{console.error("LAST HUMAN boot error:",message);status.textContent="MISSION BOOT FAILED";detail.textContent="The campaign could not finish loading.";errorBox.textContent=String(message);errorBox.style.display="block";retry.style.display="inline-block";};
  try{
-   const parts=new Array(count);
-   let completed=0;
-   await Promise.all(Array.from({length:count},async(_,index)=>{
-     const number=String(index+1).padStart(2,"0");
-     const response=await fetch("./bundle/v6-part-"+number+".txt",{cache:"no-store"});
-     if(!response.ok)throw new Error("Campaign segment "+(index+1)+" returned HTTP "+response.status+".");
-     parts[index]=(await response.text()).trim();
-     completed++;
-     detail.textContent="Verifying campaign package · "+completed+" / "+count;
-     fill.style.width=(completed/count*100)+"%";
-   }));
-   const encoded=parts.join("");
-   if(encoded.length!==expectedLength)throw new Error("Package length mismatch: "+encoded.length+" / "+expectedLength+".");
-   let hash=2166136261;
-   for(let i=0;i<encoded.length;i++)hash=Math.imul(hash^encoded.charCodeAt(i),16777619)>>>0;
-   if(hash!==expectedHash)throw new Error("Package checksum mismatch. Please reload the mission.");
-   status.textContent="INITIALIZING COMBAT SYSTEMS";
-   const binary=atob(encoded);
-   const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
-   if(!("DecompressionStream"in window))throw new Error("Please use an up-to-date Chrome or Edge browser.");
-   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-   let gameHtml=await new Response(stream).text();
-   if(!gameHtml.includes("AIRLOCK 09")||!gameHtml.includes("function makeOperatorFallback()")||!gameHtml.includes("buildOperatorFallback();")||!gameHtml.includes("</html>"))throw new Error("The campaign package failed final validation.");
-   gameHtml=gameHtml.replaceAll("buildOperatorFallback();","makeOperatorFallback();");
-   gameHtml=gameHtml.replace("renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));","const mobileDevice=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);renderer.setPixelRatio(Math.min(devicePixelRatio,mobileDevice?1.2:1.65));");
-   gameHtml=gameHtml.replace("renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;","renderer.shadowMap.enabled=!mobileDevice;renderer.shadowMap.type=THREE.PCFSoftShadowMap;");
-   document.open();
-   document.write(gameHtml);
-   document.close();
- }catch(error){
-   fail(error&&error.message?error.message:String(error));
- }
+  const parts=new Array(count);
+  let complete=0;
+  await Promise.all(Array.from({length:count},async(_,index)=>{
+   const response=await fetch("./bundle/v6-part-"+String(index+1).padStart(2,"0")+".txt",{cache:"no-store"});
+   if(!response.ok)throw new Error("Campaign segment "+(index+1)+" returned HTTP "+response.status+".");
+   parts[index]=(await response.text()).trim();
+   complete++;detail.textContent="Verifying campaign package · "+complete+" / "+count;fill.style.width=(complete/count*100)+"%";
+  }));
+  const encoded=parts.join("");
+  if(encoded.length!==expectedLength)throw new Error("Package length mismatch: "+encoded.length+" / "+expectedLength+".");
+  let hash=2166136261;for(let i=0;i<encoded.length;i++)hash=Math.imul(hash^encoded.charCodeAt(i),16777619)>>>0;
+  if(hash!==expectedHash)throw new Error("Package checksum mismatch.");
+  status.textContent="INITIALIZING COMBAT SYSTEMS";
+  const binary=atob(encoded),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+  if(!("DecompressionStream"in window))throw new Error("Please use an up-to-date Chrome or Edge browser.");
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  let gameHtml=await new Response(stream).text();
+  if(!gameHtml.includes("AIRLOCK 09")||!gameHtml.includes("function makeOperatorFallback()")||!gameHtml.includes("buildOperatorFallback();")||!gameHtml.includes("</html>"))throw new Error("Campaign package failed final validation.");
+  gameHtml=gameHtml.replaceAll("buildOperatorFallback();","makeOperatorFallback();");
+  const mobileDevice=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  gameHtml=gameHtml.replace("renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));","renderer.setPixelRatio(Math.min(devicePixelRatio,"+(mobileDevice?"1.15":"1.65")+"));");
+  gameHtml=gameHtml.replace("renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;","renderer.shadowMap.enabled="+(!mobileDevice)+";renderer.shadowMap.type=THREE.PCFSoftShadowMap;");
+  const callAt=gameHtml.lastIndexOf("init();");
+  const scriptEnd="</"+ "script>";
+  const moduleEnd=gameHtml.lastIndexOf(scriptEnd);
+  if(callAt<0||moduleEnd<callAt||moduleEnd-callAt>80)throw new Error("Could not locate the campaign initialization call safely.");
+  if(!gameHtml.includes("window.__LAST_HUMAN_INIT_DONE__"))gameHtml=gameHtml.slice(0,callAt)+"init();window.__LAST_HUMAN_INIT_DONE__=true;"+gameHtml.slice(callAt+7);
+  const rescue=[
+   "<script>",
+   "(function(){",
+   "var began=Date.now(),reported=false;",
+   "function fail(msg){if(reported)return;reported=true;var el=document.getElementById('loading');if(!el)return;el.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:rgba(3,7,13,.97);color:#eaf9ff;text-align:center;font:14px system-ui;';el.innerHTML='';var h=document.createElement('b');h.textContent='COMBAT SYSTEM STARTUP FAILED';h.style.cssText='color:#ff9aa8;letter-spacing:2px;font-size:14px';var p=document.createElement('pre');p.textContent=String(msg||'Unknown startup error');p.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-width:760px;color:#b9cbd5;font:12px/1.6 system-ui;margin:16px 0';var b=document.createElement('button');b.textContent='RETRY MISSION';b.style.cssText='padding:12px 20px;border:0;background:#58d9f3;color:#06121a;font-weight:850;cursor:pointer';b.onclick=function(){location.reload()};el.append(h,p,b);}",
+   "window.addEventListener('error',function(e){fail((e.message||'JavaScript module error')+(e.filename?' · '+e.filename:'')+(e.lineno?':'+e.lineno:''));});",
+   "window.addEventListener('unhandledrejection',function(e){var r=e.reason;fail(r&&r.message?r.message:String(r||'Unhandled promise rejection'));});",
+   "function check(){var el=document.getElementById('loading');if(!el)return;if(window.__LAST_HUMAN_INIT_DONE__){var canvas=document.querySelector('#game canvas');if(canvas){el.style.transition='opacity .35s';el.style.opacity='0';setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},400);return;}fail('The game code initialized, but the WebGL canvas was not created. Check browser WebGL support.');return;}if(Date.now()-began>22000){fail('The 3D engine did not finish initializing within 22 seconds. Check that jsDelivr and WebGL are available, then retry.');return;}setTimeout(check,250);}",
+   "setTimeout(check,250);",
+   "})();",
+   "<"+"/script>"
+  ].join("");
+  const moduleTag="<script type=\"module\">";
+  if(!gameHtml.includes(moduleTag))throw new Error("The campaign 3D module was not found.");
+  gameHtml=gameHtml.replace(moduleTag,rescue+moduleTag);
+  document.open();document.write(gameHtml);document.close();
+ }catch(error){fail(error&&error.message?error.message:String(error));}
 })();
 </script>
 </body>
