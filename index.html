@@ -36,8 +36,18 @@ h1{margin:0;font-size:clamp(34px,8vw,58px);letter-spacing:.14em;font-weight:950;
   const binary=atob(encoded),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
   if(!('DecompressionStream'in window))throw new Error('Please use an up-to-date Chrome or Edge browser.');
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-  const html=await new Response(stream).text();
+  let html=await new Response(stream).text();
   if(!html.includes('AIRLOCK 09')||!html.includes('asset-status')||!html.includes('syncThirdPersonCamera')||!html.includes('</html>'))throw new Error('Campaign package failed final validation.');
+  // Build 06 startup hotfix: init() called a non-existent function name, so the boot overlay never cleared.
+  if(!html.includes('function makeOperatorFallback()')||!html.includes('buildOperatorFallback();'))throw new Error('Expected startup hotfix target was not found.');
+  html=html.replace('buildOperatorFallback();','makeOperatorFallback();');
+  // Lower GPU cost on phones; desktop remains unchanged.
+  html=html.replace('renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));','const mobileDevice=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);renderer.setPixelRatio(Math.min(devicePixelRatio,mobileDevice?1.2:1.65));');
+  html=html.replace('renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;','renderer.shadowMap.enabled=!mobileDevice;renderer.shadowMap.type=THREE.PCFSoftShadowMap;');
+  // Never leave a permanent spinner if any other initialization error occurs.
+  html=html.replace('init();\\n\\n\\n</script>',`try{init();}catch(error){console.error('LAST HUMAN startup failed:',error);const loading=document.getElementById('loading');if(loading){loading.style.flexDirection='column';loading.style.padding='24px';loading.style.textAlign='center';loading.innerHTML='<strong style="color:#ff8b9a;letter-spacing:2px">COMBAT SYSTEM STARTUP FAILED</strong><span style="max-width:520px;margin-top:12px;color:#a8bfca;letter-spacing:.5px;line-height:1.6">'+String(error&&error.message||error).replace(/[<>]/g,'')+'</span><button onclick="location.reload()" style="margin-top:18px;padding:12px 20px;background:#58d9f3;color:#06121a;border:0;font-weight:800">RETRY MISSION</button>';}}
+
+</script>`);
   document.open();document.write(html);document.close();
  }catch(err){console.error(err);status.textContent='MISSION BOOT FAILED';detail.textContent='The game could not finish loading.';error.style.display='block';error.textContent=err.message+' Check your internet connection and refresh the page.';}
 })();
