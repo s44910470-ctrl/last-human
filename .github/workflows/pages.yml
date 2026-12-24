@@ -50,6 +50,11 @@ jobs:
             "init().catch",
             "loadRealAssets();",
             "requestAnimationFrame(",
+            "$('loading')",
+            "getElementById('loading')",
+            "loading').",
+            "startGame(){",
+            "function startGame(",
             "addEventListener('load'",
             "DOMContentLoaded",
           ]
