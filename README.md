@@ -1,34 +1,50 @@
-# LAST HUMAN — Mothership Infiltration
+# LAST HUMAN — Operation Dead Signal
 
-A browser-playable first-person sci-fi shooter prototype. Survive the mothership security deck, fight alien hostiles with your M9 service pistol, and destroy the command core.
+A browser-playable, first-person sci-fi campaign prototype. In 2045, alien forces have occupied an orbital mothership. ECHO-01 must breach the security wing, secure an assault rifle, defeat the Warden and destroy the command core.
 
-## Run locally
-Open `index.html` from a local web server (recommended) because the game loads Three.js as an ES module from jsDelivr.
+## Play online
 
-For example, with Python installed:
-```bash
-python -m http.server 8000
-```
-Then open http://localhost:8000.
+https://s44910470-ctrl.github.io/last-human/
 
 ## Controls
-- **WASD / Arrow keys** — Move
-- **Mouse** — Aim
-- **Left click** — Fire
-- **R** — Reload
-- **Shift** — Sprint
-- **Space** — Jump
-- **Esc** — Pause / resume
-- **F** — Interact
 
-## Publish with GitHub Pages
-1. Open this repository's **Settings** tab.
-2. Choose **Pages** in the left sidebar.
-3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-4. Choose branch **main** and folder **/(root)**, then click **Save**.
-5. Open: https://s44910470-ctrl.github.io/last-human/
+| Input | Action |
+|---|---|
+| WASD | Move |
+| Mouse | Aim / look |
+| Left click | Fire (hold for full-auto rifle) |
+| Right click | Aim down sights |
+| R | Reload |
+| Shift | Sprint |
+| C | Crouch |
+| Space | Jump |
+| 1 | M9 pistol |
+| 2 | M4 assault rifle (after armoury pickup) |
+| G | Frag grenade |
+| F | Interact / pick up |
+| Esc | Pause |
 
-The first deployment can take a few minutes. The browser needs an internet connection to load Three.js from jsDelivr.
+## Campaign systems
 
-## Prototype scope
-This is a playable prototype using procedural 3D geometry, lighting, a first-person pistol, alien enemies, health/ammo HUD, and a command-core objective. It is not a photorealistic AAA production.
+- First-person view model, tactical sleeve/glove, imported M9 and M4 3D models, recoil, ADS, muzzle flash and reload support.
+- Organic alien model plus a rigged, animated heavy creature for the Warden encounter.
+- Enemy waves, pursuit/strafe behaviour, ranged acid attacks, boss projectiles, headshot damage, grenades and pickups.
+- Mothership security corridor, armoury, reactor access and command chamber.
+- Health, armour/shield, ammo, minimap, objective tracking, radio comms and mission results.
+- Streaming asset loader with a timeout and procedural fallbacks if a third-party model host is unavailable.
+
+## Run locally
+
+The site loads Three.js from jsDelivr and model assets from their credited hosts, so use an internet-connected browser. For local testing, serve this folder through a web server; do not open the HTML directly as a file URL.
+
+For example, run: python -m http.server 8000
+
+Then open http://localhost:8000.
+
+## Assets and licenses
+
+See CREDITS.md for model sources and attribution. The CC0 models can be reused under their respective source listings. The Blind Stalker model is CC BY 4.0 and must retain its attribution.
+
+## Scope
+
+This is an expanded browser FPS prototype, not a commercial AAA / Call of Duty production. The alien assets are a mix of a static CC0 creature and a separately rigged animated heavy creature; human first-person arms, ship architecture, effects, and much of the gameplay code are procedural. External models are loaded at runtime, not copied into this repository.
