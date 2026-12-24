@@ -46,6 +46,10 @@ jobs:
             "GLTFLoader",
             "loadAsync(",
             "new THREE.WebGLRenderer",
+            "init();",
+            "init().catch",
+            "loadRealAssets();",
+            "requestAnimationFrame(",
             "addEventListener('load'",
             "DOMContentLoaded",
           ]
