@@ -1,6 +1,8 @@
 # LAST HUMAN — Operation Dead Signal
 
-A browser-playable, first-person sci-fi campaign prototype. In 2045, alien forces have occupied an orbital mothership. ECHO-01 must breach the security wing, secure an assault rifle, defeat the Warden and destroy the command core.
+**Build 06 · Airlock 09 Breach**
+
+A browser-playable sci-fi action-shooter prototype with a third-person over-the-shoulder camera. The opening encounter is staged as a wide mothership airlock firefight: ECHO-01 and Bravo squad push through the chamber toward the security wing.
 
 ## Play online
 
@@ -12,39 +14,40 @@ https://s44910470-ctrl.github.io/last-human/
 |---|---|
 | WASD | Move |
 | Mouse | Aim / look |
-| Left click | Fire (hold for full-auto rifle) |
-| Right click | Aim down sights |
+| Left click | Fire |
+| Right click | Aim / tighter shoulder camera |
 | R | Reload |
 | Shift | Sprint |
 | C | Crouch |
 | Space | Jump |
 | 1 | M9 pistol |
-| 2 | M4 assault rifle (after armoury pickup) |
+| 2 | M4 assault rifle |
 | G | Frag grenade |
 | F | Interact / pick up |
 | Esc | Pause |
 
-## Campaign systems
+## Build 06 changes
 
-- First-person view model, tactical sleeve/glove, imported M9 and M4 3D models, recoil, ADS, muzzle flash and reload support.
-- Organic alien model plus a rigged, animated heavy creature for the Warden encounter.
-- Enemy waves, pursuit/strafe behaviour, ranged acid attacks, boss projectiles, headshot damage, grenades and pickups.
-- Mothership security corridor, armoury, reactor access and command chamber.
-- Health, armour/shield, ammo, minimap, objective tracking, radio comms and mission results.
-- Streaming asset loader with a timeout and procedural fallbacks if a third-party model host is unavailable.
+- Rebuilt the opening as **Airlock 09**, with a wide industrial chamber, blast-door portal, overhead structure, practical amber lighting, cold door spill, floor detail, smoke sheets and intermittent sparks.
+- Switched from first-person to a **third-person over-the-shoulder camera**, with a closer aim mode.
+- Added a CC0 detailed armored cyborg operator model, a procedural tactical fallback, two squadmate clones, a downed trooper, ally muzzle flashes and tracer fire.
+- Added world-space weapon flash and lighting for the player, while retaining the combat loop, alien waves, boss encounter, pickups, HUD, minimap and command-core objective.
+- Kept a streaming loader and procedural fallbacks for external 3D assets.
+
+## Important scope note
+
+This is a more cinematic third-person browser FPS prototype, **not a photorealistic Call of Duty / AAA production**. The CC0 operator model is a static mesh; the character's movement is represented with procedural bob and lean, not a full skeletal run, cover, reload or hit-reaction animation set. Squadmates are visual support clones with simple firing behavior, not a complete squad-command AI. The ship set and many effects are procedural Three.js geometry/materials. External models load at runtime, so the browser needs an internet connection.
 
 ## Run locally
 
-The site loads Three.js from jsDelivr and model assets from their credited hosts, so use an internet-connected browser. For local testing, serve this folder through a web server; do not open the HTML directly as a file URL.
+Serve this folder over HTTP (do not open the HTML as a `file://` URL). With Python installed:
 
-For example, run: python -m http.server 8000
+```bash
+python -m http.server 8000
+```
 
 Then open http://localhost:8000.
 
-## Assets and licenses
+## Asset credits
 
-See CREDITS.md for model sources and attribution. The CC0 models can be reused under their respective source listings. The Blind Stalker model is CC BY 4.0 and must retain its attribution.
-
-## Scope
-
-This is an expanded browser FPS prototype, not a commercial AAA / Call of Duty production. The alien assets are a mix of a static CC0 creature and a separately rigged animated heavy creature; human first-person arms, ship architecture, effects, and much of the gameplay code are procedural. External models are loaded at runtime, not copied into this repository.
+See [CREDITS.md](CREDITS.md). Assets are loaded from their publishers' hosts and are not copied into this repository. Check the linked source pages for current terms before redistributing model files.

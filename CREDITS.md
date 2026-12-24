@@ -1,21 +1,25 @@
 # Third-party asset credits
 
-The project code, mothership environment, first-person arms/sleeves, HUD, effects and gameplay logic are original procedural work for LAST HUMAN. The models below are loaded at runtime from their authors' public hosts; they are not copied into this repository.
+The game code, Airlock 09 architecture, materials, atmosphere, HUD, effects and gameplay logic are original procedural work for LAST HUMAN. External 3D models are streamed from their publishers' public hosts at runtime; they are not copied into this repository.
+
+## Player / operator
+
+- **Sci-Fi Cyborg Character** — Mint. Listed as **CC0 1.0 Universal**. Static GLB model (no skeleton or animation clips), used as ECHO-01 and cloned for visible squad support. Source: https://mint.gg/free-3d-models/sci-fi-cyborg-character
+- Direct GLB source: https://cdn.mint.gg/owned-artifacts/5634572869f7f5bc10576db80ce7a68c53bcb9d9d442a9b8b3bb6d684a7d1fe4
 
 ## Weapons
 
 - **Compact service pistol** — 3DAssets.dev asset 28497. Listed as **CC0 1.0 Universal**. Source: https://3dassets.dev/28497
 - **Assault rifle** — 3DAssets.dev asset 28502. Listed as **CC0 1.0 Universal**. Source: https://3dassets.dev/28502
 
-## Creatures and character
+## Creatures
 
-- **Green Alien Creature** — Mint free 3D model. Listed as **CC0**; static model without a rig/animation clips. Source asset: https://mint.gg/free-3d-models/download/green-alien-creature.glb
-- **Blind Stalker** — rigged creature by vinish.dev, used for heavy alien / Warden encounters. **CC BY 4.0**; animation clips are used for idle, walk, run, attack, roar and death. The model is scaled and integrated into the game. Required attribution: **Blind Stalker** by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0.
-- **Sci-Fi Soldier Character** — optional insertion-squad character from Mint. Listed as **CC0**. Source asset: https://mint.gg/free-3d-models/download/sci-fi-soldier-character.glb
+- **Green Alien Creature** — Mint. Listed as **CC0**; static model without a rig/animation clips. Source: https://mint.gg/free-3d-models/download/green-alien-creature.glb
+- **Blind Stalker** — vinish.dev, used for heavy alien / Warden encounters. **CC BY 4.0**. Required attribution: **"Blind Stalker" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0.**
 
-## License notes
+## License references
 
-- CC0 model listings: https://creativecommons.org/publicdomain/zero/1.0/
+- CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
 - Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/
 
-Model licenses are separate from the LAST HUMAN project code. If an upstream model page or license changes, consult that source page before redistributing the asset.
+Model licenses are separate from the LAST HUMAN project code. Consult the original source listing for any updated license terms before redistribution.
